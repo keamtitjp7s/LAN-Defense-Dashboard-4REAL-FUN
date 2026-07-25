@@ -3,6 +3,7 @@ const http = require('http');
 const WebSocket = require('ws');
 const fs = require('fs');
 const path = require('path');
+const { exec } = require('child_process');
 
 const app = express();
 const server = http.createServer(app);
@@ -73,8 +74,46 @@ function handleApi(req, res) {
     return res.json({ status: 'success', data: db, timestamp: new Date() });
   }
 
+  // GENERATE PERSONALIZED INSTANCE ENDPOINT
+  if (action === 'generate_user_instance') {
+    const username = input.username || 'Custom User';
+    const organization = input.organization || 'LAN Defense Team';
+    const subnet = input.subnet || '192.168.1.0/24';
+    const gateway = input.gateway || '192.168.1.1';
+    const model = input.model || 'NetShield Pro X-5000';
+
+    const cmd = `python3 generate_instance.py --user "${username}" --org "${organization}" --subnet "${subnet}" --gateway "${gateway}" --model "${model}"`;
+    
+    exec(cmd, { cwd: __dirname }, (error, stdout, stderr) => {
+      if (error) {
+        console.error("Generator error:", error);
+        return res.json({ status: 'error', message: 'Failed to generate instance: ' + error.message });
+      }
+
+      // Read output
+      const generatedDir = path.join(__dirname, 'generated_instances');
+      const files = fs.readdirSync(generatedDir).filter(f => f.endsWith('.zip'));
+      const latestZip = files[files.length - 1];
+
+      addLog(db, `Generated personalized instance for '${username}' (${organization}).`, 'INFO', 'Instance Generator');
+      saveDb(db);
+
+      return res.json({
+        status: 'success',
+        message: `Successfully generated personalized instance for ${username}!`,
+        data: {
+          zip_file: latestZip,
+          download_url: `/generated_instances/${latestZip}`,
+          output_log: stdout
+        }
+      });
+    });
+    return;
+  }
+
   if (action === 'scan_network') {
-    const possibleIps = ['192.168.1.108', '192.168.1.155', '192.168.1.177', '192.168.1.210'];
+    const gatewayPrefix = (db.router?.gateway_ip || '192.168.1.1').rsplit ? db.router.gateway_ip.rsplit('.', 1)[0] : '192.168.1';
+    const possibleIps = [`${gatewayPrefix}.108`, `${gatewayPrefix}.155`, `${gatewayPrefix}.177`, `${gatewayPrefix}.210`];
     const vendors = ['Intel Corp', 'Xiaomi Communications', 'Texas Instruments', 'Amazon Technologies'];
     const hostnames = ['Guest-Phone-Android', 'Smart-Plug-Living', 'IP-Camera-Entrance', 'Unknown-ESP8266'];
 

@@ -21,28 +21,50 @@ switch ($action) {
         json_response('success', $db);
         break;
 
+    case 'generate_user_instance':
+        $username = $input['username'] ?? 'Custom User';
+        $organization = $input['organization'] ?? 'LAN Defense Team';
+        $subnet = $input['subnet'] ?? '192.168.1.0/24';
+        $gateway = $input['gateway'] ?? '192.168.1.1';
+        $model = $input['model'] ?? 'NetShield Pro X-5000';
+
+        $u = escapeshellarg($username);
+        $o = escapeshellarg($organization);
+        $s = escapeshellarg($subnet);
+        $g = escapeshellarg($gateway);
+        $m = escapeshellarg($model);
+
+        $cmd = "python3 generate_instance.py --user {$u} --org {$o} --subnet {$s} --gateway {$g} --model {$m}";
+        $output = shell_exec($cmd);
+
+        add_log($db, "Generated personalized instance for '{$username}' ({$organization}).", 'INFO', 'Instance Generator');
+        save_db($db);
+
+        json_response('success', [
+            'output' => $output,
+            'user' => $username,
+            'org' => $organization
+        ], "Successfully created personalized dashboard instance for {$username}!");
+        break;
+
     case 'scan_network':
         // LAN Subnet Radar Discovery
         $new_found = 0;
         
-        // Dynamic discovery simulation or real ping sweep fallback
         $possible_ips = ['192.168.1.108', '192.168.1.155', '192.168.1.177', '192.168.1.210'];
         $vendors = ['Intel Corp', 'Xiaomi Communications', 'Texas Instruments', 'Amazon Technologies'];
         $hostnames = ['Guest-Phone-Android', 'Smart-Plug-Living', 'IP-Camera-Entrance', 'Unknown-ESP8266'];
 
-        // Chance to discover a new host or update existing ones
         foreach ($db['devices'] as &$dev) {
             $dev['last_seen'] = date('Y-m-d H:i:s');
             $dev['traffic_kb'] += rand(100, 2500);
         }
         unset($dev);
 
-        // Add host if less than 7 hosts
         if (count($db['devices']) < 7) {
             $rand_idx = rand(0, count($possible_ips) - 1);
             $ip = $possible_ips[$rand_idx];
             
-            // Check if exists
             $exists = false;
             foreach ($db['devices'] as $d) {
                 if ($d['ip'] === $ip) { $exists = true; break; }
@@ -50,7 +72,7 @@ switch ($action) {
 
             if (!$exists) {
                 $db['devices'][] = [
-                    'id' => 'dev-' . (count($db['devices']) + 1),
+                    'id' => 'dev-' + (count($db['devices']) + 1),
                     'ip' => $ip,
                     'mac' => sprintf('%02X:%02X:%02X:%02X:%02X:%02X', rand(0,255), rand(0,255), rand(0,255), rand(0,255), rand(0,255), rand(0,255)),
                     'hostname' => $hostnames[$rand_idx],
@@ -79,7 +101,7 @@ switch ($action) {
 
     case 'device_action':
         $device_id = $input['device_id'] ?? '';
-        $type = $input['type'] ?? ''; // 'ban', 'unban', 'throttle', 'poke'
+        $type = $input['type'] ?? '';
         $custom_msg = $input['message'] ?? 'Cease unwanted activity immediately!';
 
         $target_dev = null;
@@ -96,7 +118,6 @@ switch ($action) {
 
         if ($type === 'ban') {
             $target_dev['status'] = 'banned';
-            // Add firewall block rule if not existing
             $rule_exists = false;
             foreach ($db['firewall_rules'] as $rule) {
                 if ($rule['target_ip'] === $target_dev['ip'] && $rule['action'] === 'BLOCK') {
@@ -119,7 +140,6 @@ switch ($action) {
 
         } elseif ($type === 'unban') {
             $target_dev['status'] = 'allowed';
-            // Remove block rules
             $db['firewall_rules'] = array_values(array_filter($db['firewall_rules'], function($r) use ($target_dev) {
                 return $r['target_ip'] !== $target_dev['ip'];
             }));
@@ -169,7 +189,6 @@ switch ($action) {
             'created_at' => date('Y-m-d H:i:s')
         ];
 
-        // Update device status if found
         foreach ($db['devices'] as &$dev) {
             if ($dev['ip'] === $ip) {
                 $dev['status'] = ($rule_action === 'BLOCK') ? 'banned' : 'throttled';
@@ -264,7 +283,6 @@ switch ($action) {
             json_response('error', null, 'Server not found');
         }
 
-        // Return server structure
         json_response('success', [
             'server' => $srv_target,
             'content' => ($srv_target['type'] === 'MYSQL') ? ($srv_target['databases'] ?? []) : ($srv_target['file_tree'] ?? [])
@@ -272,7 +290,6 @@ switch ($action) {
         break;
 
     case 'audit_server':
-        // Password & Authentication Compliance Audit
         $server_id = $input['server_id'] ?? '';
         $test_password = $input['password'] ?? '';
 
@@ -314,9 +331,8 @@ switch ($action) {
         break;
 
     case 'update_duel_game':
-        // Real-Time Multiplayer LAN Duel state sync
         $game_action = $input['game_action'] ?? 'sync';
-        $role = $input['role'] ?? 'defender'; // defender or intruder
+        $role = $input['role'] ?? 'defender';
         $node_type = $input['node_type'] ?? '';
 
         $duel = &$db['duel_game_state'];

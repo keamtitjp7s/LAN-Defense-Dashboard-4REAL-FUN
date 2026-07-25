@@ -1,0 +1,186 @@
+{
+  "router": {
+    "gateway_ip": "192.168.1.1",
+    "mac": "00:11:22:33:44:55",
+    "model": "NetShield Pro X-5000",
+    "firmware": "v3.4.1-Defense",
+    "status": "Online",
+    "uptime_seconds": 348200,
+    "bandwidth_in_kbps": 1420,
+    "bandwidth_out_kbps": 890
+  },
+  "devices": [
+    {
+      "id": "dev-1",
+      "ip": "192.168.1.100",
+      "mac": "F4:0F:24:A1:8B:02",
+      "hostname": "Admin-Workstation",
+      "vendor": "Apple Inc.",
+      "type": "Workstation",
+      "status": "allowed",
+      "risk_score": 5,
+      "open_ports": [22, 80, 443, 8080],
+      "first_seen": "2026-07-25 08:00:00",
+      "last_seen": "2026-07-25 21:30:00",
+      "traffic_kb": 85400,
+      "pokes": 0
+    },
+    {
+      "id": "dev-2",
+      "ip": "192.168.1.105",
+      "mac": "DC:A6:32:11:4F:99",
+      "hostname": "RaspberryPi-DNS",
+      "vendor": "Raspberry Pi Foundation",
+      "type": "Server",
+      "status": "allowed",
+      "risk_score": 10,
+      "open_ports": [53, 80, 22],
+      "first_seen": "2026-07-25 08:00:00",
+      "last_seen": "2026-07-25 21:32:00",
+      "traffic_kb": 124000,
+      "pokes": 0
+    },
+    {
+      "id": "dev-3",
+      "ip": "192.168.1.142",
+      "mac": "70:85:C2:E4:11:AA",
+      "hostname": "Unknown-Device-X",
+      "vendor": "Espressif Inc.",
+      "type": "IoT / Unknown",
+      "status": "allowed",
+      "risk_score": 78,
+      "open_ports": [23, 80, 8080, 554],
+      "first_seen": "2026-07-25 20:15:00",
+      "last_seen": "2026-07-25 21:32:10",
+      "traffic_kb": 43200,
+      "pokes": 2
+    },
+    {
+      "id": "dev-4",
+      "ip": "192.168.1.189",
+      "mac": "00:0C:29:8B:D3:4E",
+      "hostname": "Kali-Infiltrator-Node",
+      "vendor": "VMware Inc.",
+      "type": "Suspicious Host",
+      "status": "banned",
+      "risk_score": 95,
+      "open_ports": [21, 22, 80, 139, 445, 3306],
+      "first_seen": "2026-07-25 21:00:00",
+      "last_seen": "2026-07-25 21:31:45",
+      "traffic_kb": 298000,
+      "pokes": 5
+    },
+    {
+      "id": "dev-5",
+      "ip": "192.168.1.201",
+      "mac": "AC:BC:32:77:88:11",
+      "hostname": "SmartTV-LivingRoom",
+      "vendor": "Samsung Electronics",
+      "type": "Smart TV",
+      "status": "allowed",
+      "risk_score": 15,
+      "open_ports": [8000, 8001],
+      "first_seen": "2026-07-25 10:00:00",
+      "last_seen": "2026-07-25 21:30:00",
+      "traffic_kb": 512000,
+      "pokes": 0
+    }
+  ],
+  "firewall_rules": [
+    {
+      "id": "rule-1",
+      "target_ip": "192.168.1.189",
+      "action": "BLOCK",
+      "protocol": "ALL",
+      "reason": "Intrusion attempt / Port scanning surge",
+      "created_at": "2026-07-25 21:05:00"
+    },
+    {
+      "id": "rule-2",
+      "target_ip": "192.168.1.142",
+      "action": "THROTTLE",
+      "protocol": "TCP",
+      "reason": "High background packet rate",
+      "created_at": "2026-07-25 20:30:00"
+    }
+  ],
+  "servers": [
+    {
+      "id": "srv-1",
+      "name": "LAN FTP Backup Storage",
+      "type": "FTP",
+      "host": "192.168.1.105",
+      "port": 21,
+      "auth_type": "password",
+      "username": "backup_user",
+      "status": "online",
+      "latency_ms": 4,
+      "file_tree": [
+        { "name": "backups", "type": "folder", "size": "-", "modified": "2026-07-24 18:00" },
+        { "name": "firmware_v3.bin", "type": "file", "size": "14.2 MB", "modified": "2026-07-20 12:30" },
+        { "name": "lan_config.json", "type": "file", "size": "12 KB", "modified": "2026-07-25 10:15" },
+        { "name": "access_logs.txt", "type": "file", "size": "450 KB", "modified": "2026-07-25 21:00" }
+      ]
+    },
+    {
+      "id": "srv-2",
+      "name": "Secure Gateway SFTP",
+      "type": "SFTP",
+      "host": "192.168.1.1",
+      "port": 22,
+      "auth_type": "key/password",
+      "username": "sysadmin",
+      "status": "online",
+      "latency_ms": 2,
+      "file_tree": [
+        { "name": "/etc/network", "type": "folder", "size": "-", "modified": "2026-07-25 00:00" },
+        { "name": "/var/log/syslog", "type": "file", "size": "1.8 MB", "modified": "2026-07-25 21:30" },
+        { "name": "/home/admin/certs", "type": "folder", "size": "-", "modified": "2026-07-15 09:10" }
+      ]
+    },
+    {
+      "id": "srv-3",
+      "name": "Central MySQL Database",
+      "type": "MySQL",
+      "host": "127.0.0.1",
+      "port": 3306,
+      "auth_type": "password",
+      "username": "root",
+      "status": "online",
+      "latency_ms": 1,
+      "databases": [
+        {
+          "name": "lan_defense_db",
+          "tables": [
+            { "name": "audit_logs", "rows": 1420, "engine": "InnoDB" },
+            { "name": "intruder_blacklist", "rows": 18, "engine": "InnoDB" },
+            { "name": "network_events", "rows": 8940, "engine": "InnoDB" }
+          ]
+        },
+        {
+          "name": "xampp_sys",
+          "tables": [
+            { "name": "users", "rows": 4, "engine": "InnoDB" },
+            { "name": "sessions", "rows": 12, "engine": "InnoDB" }
+          ]
+        }
+      ]
+    }
+  ],
+  "logs": [
+    { "timestamp": "2026-07-25 21:32:00", "level": "INFO", "source": "LAN Radar", "message": "Subnet scan completed. 5 active devices detected." },
+    { "timestamp": "2026-07-25 21:31:45", "level": "WARNING", "source": "Firewall", "message": "High packet surge from 192.168.1.189 (Kali-Infiltrator-Node)." },
+    { "timestamp": "2026-07-25 21:05:00", "level": "CRITICAL", "source": "Auto-Defense", "message": "IP 192.168.1.189 automatically banned via Mini-Game action." }
+  ],
+  "duel_game_state": {
+    "active": false,
+    "defender_score": 0,
+    "intruder_score": 0,
+    "round": 1,
+    "last_action": "Waiting for players to connect...",
+    "board": {
+      "defender_nodes": [],
+      "intruder_nodes": []
+    }
+  }
+}
